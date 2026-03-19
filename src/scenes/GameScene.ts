@@ -3,15 +3,12 @@ import { GAME_WIDTH, GAME_HEIGHT } from '../config/gameConfig';
 import { Player } from '../entities/Player';
 
 const WORLD_WIDTH = 4000;
-const SPAWN = { x: 100, y: 580 };
+const SPAWN = { x: 200, y: 580 };
 const DEATH_Y = GAME_HEIGHT + 100;
 const GROUND_Y = GAME_HEIGHT - 64; // top of ground strip
 
 // Level layout: [x, y, widthInPx] — x/y mark the top-left corner of the platform
 const PLATFORM_LAYOUT: [number, number, number][] = [
-  [200,  530, 192],
-  [500,  440, 128],
-  [760,  360, 160],
   [1060, 450, 128],
   [1300, 330, 192],
   [1610, 440, 128],
@@ -40,6 +37,7 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, GAME_HEIGHT);
 
+    this.generatePlatformTexture();
     this.platforms = this.physics.add.staticGroup();
     this.buildLevel();
 
@@ -66,17 +64,36 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  // Generates a solid placeholder tile — Phase 3 will replace this with real art
+  private generatePlatformTexture() {
+    const gfx = this.make.graphics({ x: 0, y: 0 });
+    gfx.fillStyle(0x3a5f3a); // dark green fill
+    gfx.fillRect(0, 0, 32, 32);
+    gfx.fillStyle(0x5a8f5a); // lighter top edge
+    gfx.fillRect(0, 0, 32, 4);
+    gfx.generateTexture('platform-tile', 32, 32);
+    gfx.destroy();
+  }
+
   private buildLevel() {
     // Ground — two rows of tiles spanning the full world width
     for (let tx = 0; tx < WORLD_WIDTH; tx += 32) {
-      this.platforms.create(tx + 16, GROUND_Y + 16, 'tiles', 0);
-      this.platforms.create(tx + 16, GROUND_Y + 48, 'tiles', 0);
+      this.platforms.create(tx + 16, GROUND_Y + 16, 'platform-tile');
+      this.platforms.create(tx + 16, GROUND_Y + 48, 'platform-tile');
     }
+
+    // Test wall — single body to avoid ghost collisions on vertical surfaces.
+    // Individual stacked tiles expose internal horizontal edges that zero vertical
+    // velocity on contact; one large body has only a clean left/right face.
+    const wallX = 100;
+    const wall = this.platforms.create(wallX + 16, GROUND_Y / 2, 'platform-tile') as Phaser.Physics.Arcade.Sprite;
+    wall.setDisplaySize(32, GROUND_Y);
+    wall.refreshBody();
 
     // Platforms
     PLATFORM_LAYOUT.forEach(([x, y, w]) => {
       for (let tx = 0; tx < w; tx += 32) {
-        this.platforms.create(x + tx + 16, y + 16, 'tiles', 0);
+        this.platforms.create(x + tx + 16, y + 16, 'platform-tile');
       }
     });
   }
@@ -124,9 +141,9 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  update() {
+  update(time: number, delta: number) {
     if (!this.levelComplete) {
-      this.player.update();
+      this.player.update(time, delta);
     }
 
     // Death plane — respawn without restarting the scene
