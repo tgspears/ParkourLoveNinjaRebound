@@ -12,14 +12,14 @@ A running list of milestones from skeleton to shippable game. Each phase should 
 
 ---
 
-## Phase 2 — Core Mechanics
-- [ ] Player character class with Arcade Physics body
-- [ ] Movement: run left/right, variable-height jump
-- [ ] Camera: follow player, world bounds
-- [ ] Basic tilemap integration (Tiled → Phaser)
-- [ ] Ground/wall/ceiling collision
-- [ ] Death plane (fall out of bounds → respawn)
-- [ ] Level exit trigger (reach goal → level complete)
+## Phase 2 — Core Mechanics ✅
+- [x] Player character class with Arcade Physics body
+- [x] Movement: run, charge jump (hold → release), wall jump, air acceleration
+- [x] Landing momentum preservation (100ms hold, 250ms bleed)
+- [x] Camera: follow player, world bounds
+- [x] Ground/wall/ceiling collision
+- [x] Death plane (fall out of bounds → respawn)
+- [x] Level exit trigger (reach goal → level complete)
 
 ---
 
@@ -47,7 +47,7 @@ A running list of milestones from skeleton to shippable game. Each phase should 
 ---
 
 ## Phase 5 — Level Design
-- [ ] Tiled editor workflow established (tileset, layers, objects)
+- [ ] Tiled editor workflow established (tileset, layers, objects) — moved from Phase 2; requires Phase 3 art before it's useful
 - [ ] Level 1 layout (tutorial pacing, introduce mechanics one at a time)
 - [ ] Level 2–N (increasing complexity, new movement challenges)
 - [ ] Level select screen with completion state + PB display

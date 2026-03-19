@@ -6,9 +6,15 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    // Load all game assets here before any scene starts.
-    // Example: this.load.image('player', 'assets/player.png');
-    //          this.load.tilemapTiledJSON('level1', 'assets/levels/level1.json');
+    this.load.spritesheet('ninja', 'assets/sprites/parkourNinja64.png', {
+      frameWidth: 64,
+      frameHeight: 64,
+    });
+
+    this.load.spritesheet('tiles', 'assets/tiles/tiles.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
   }
 
   create() {
